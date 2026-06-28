@@ -144,10 +144,25 @@ export function parsePgnToVerboseMoves(pgn: string): VerboseMove[] {
 export function classifyMove(
   evalBefore: number,
   evalAfter: number,
-  isWhite: boolean
+  isWhite: boolean,
+  plyIndex: number = 20 // Par défaut hors ouverture
 ): 'best' | 'good' | 'inaccuracy' | 'mistake' | 'blunder' {
   // Différence d'évaluation du point de vue du joueur actif
-  const diff = isWhite ? (evalBefore - evalAfter) : (evalAfter - evalBefore);
+  const rawDiff = isWhite ? (evalBefore - evalAfter) : (evalAfter - evalBefore);
+
+  // Tolérance pour l'ouverture : Stockfish fluctue beaucoup dans les premiers coups à faible profondeur.
+  // Sur les sites comme Lichess/Chess.com, les coups d'ouverture standards sont considérés comme bons ou théoriques ("book").
+  let tolerance = 0;
+  if (plyIndex < 12) {
+    // Les 6 premiers coups (12 demi-coups) : on pardonne une grosse fluctuation (ex: jouer d4)
+    tolerance = 1.5; 
+  } else if (plyIndex < 20) {
+    // Coups 6 à 10 : tolérance moyenne
+    tolerance = 0.5;
+  }
+
+  // On applique la tolérance
+  const diff = Math.max(0, rawDiff - tolerance);
 
   // Si l'évaluation s'améliore ou bouge à peine, c'est le meilleur coup
   if (diff <= 0.1) return 'best';

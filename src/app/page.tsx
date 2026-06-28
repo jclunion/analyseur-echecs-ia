@@ -115,8 +115,8 @@ export default function Home() {
         const prevEval = evaluations[i];
         const isWhite = move.color === 'w';
 
-        // Calcule l'écart et classifie le coup
-        const classification = classifyMove(prevEval.score, nextScore, isWhite);
+        // Calcule l'écart et classifie le coup (en passant l'index pour la tolérance d'ouverture)
+        const classification = classifyMove(prevEval.score, nextScore, isWhite, i);
 
         analyzedMovesList.push({
           ...move,
