@@ -183,7 +183,15 @@ export function calculateAccuracy(stats: {
   const total = stats.best + stats.good + stats.inaccuracy + stats.mistake + stats.blunder;
   if (total === 0) return 100;
 
-  // Calcul basé sur des pénalités pondérées
-  const score = 100 - (stats.inaccuracy * 10 + stats.mistake * 30 + stats.blunder * 80) / total;
+  // Calcul basé sur une moyenne pondérée de la précision de chaque coup
+  // Barème inspiré des systèmes standards (Chess.com / Lichess)
+  const score = (
+    stats.best * 100 + 
+    stats.good * 75 + 
+    stats.inaccuracy * 40 + 
+    stats.mistake * 10 + 
+    stats.blunder * 0
+  ) / total;
+  
   return Math.min(100, Math.max(0, Math.round(score * 10) / 10));
 }
